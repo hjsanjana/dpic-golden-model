@@ -1,0 +1,42 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install -y cmake libgtest-dev gcc-riscv64-unknown-elf
+      - name: Build (-Wall -Wextra -Werror)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j
+      - name: Unit tests (GoogleTest)
+        run: ctest --test-dir build --output-on-failure
+      - name: Official riscv-tests on the model
+        run: make riscv-tests
+      - name: AddressSanitizer + UBSan build of the tests
+        run: |
+          cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer"
+          cmake --build build-asan -j && ./build-asan/rvgm_tests
+  dpi-from-systemverilog:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf flex bison help2man libfl-dev ccache z3 gcc-riscv64-unknown-elf cmake libgtest-dev
+      - name: Cache Verilator
+        id: cache-verilator
+        uses: actions/cache@v4
+        with:
+          path: ~/verilator
+          key: verilator-v5.054-${{ runner.os }}-1
+      - name: Build Verilator v5.054
+        if: steps.cache-verilator.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch v5.054 https://github.com/verilator/verilator /tmp/verilator
+          cd /tmp/verilator && autoconf && ./configure --prefix=$HOME/verilator
+          make -j$(nproc) && make install
+      - run: echo "$HOME/verilator/bin" >> $GITHUB_PATH
+      - name: Drive the model from SystemVerilog through DPI-C
+        run: make dpi-smoke
