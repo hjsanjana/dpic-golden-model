@@ -15,7 +15,7 @@ set_target_properties(rvgm PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # Shared object for simulators that load DPI libraries at runtime
 # (VCS: -sv_lib, Questa: -sv_lib, Xcelium: -sv_lib). Verilator links the
-# sources directly instead, see the riscv-pipeline-uvm Makefile.
+# sources directly instead, see the riscv-uvm-pipeline Makefile.
 add_library(rvgm_dpi SHARED dpi/rvgm_dpi.cc)
 target_link_libraries(rvgm_dpi PRIVATE rvgm)
 

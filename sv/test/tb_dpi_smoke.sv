@@ -4,7 +4,7 @@
 // Loads an ELF through the DPI bridge, single-steps the model from SV, prints
 // a disassembled trace of the first instructions and checks the program's
 // self-test result. This is the same call sequence the UVM scoreboard in
-// riscv-pipeline-uvm uses on every retired instruction.
+// riscv-uvm-pipeline uses on every retired instruction.
 // -----------------------------------------------------------------------------
 module tb_dpi_smoke;
   import rvgm_dpi_pkg::*;

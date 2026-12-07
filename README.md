@@ -6,7 +6,7 @@
 
 An instruction-accurate **RV32I + Zicsr** reference model in C++17, with a
 **SystemVerilog DPI-C bridge**. It is the scoreboard reference in
-[riscv-pipeline-uvm](https://github.com/hjsanjana/riscv-pipeline-uvm): for
+[riscv-uvm-pipeline](https://github.com/hjsanjana/riscv-uvm-pipeline): for
 every instruction the RTL retires, the UVM scoreboard calls `rvgm_step()` and
 compares 12 architectural fields. A wrong result is reported at the
 instruction that caused it, with a disassembled trace. No waveform needed.
